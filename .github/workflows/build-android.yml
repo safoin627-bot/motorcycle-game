@@ -23,9 +23,10 @@ jobs:
       - name: Install Buildozer dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev
-          sudo apt-get install -y libtinfo6 || true
-          pip install --upgrade pip wheel cython==0.29.36 buildozer
+          sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev патч 2>/dev/null || true
+          sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev
+          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install "cython<3.0" buildozer
 
       - name: Cache Buildozer & Android SDK
         uses: actions/cache@v4
@@ -33,10 +34,12 @@ jobs:
           path: |
             ~/.buildozer
             .buildozer
-          key: buildozer-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
+          key: buildozer-v2-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
 
       - name: Build APK
-        run: buildozer android debug
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+        run: yes | buildozer -v android debug
 
       - name: Upload Android APK artifact
         uses: actions/upload-artifact@v4
